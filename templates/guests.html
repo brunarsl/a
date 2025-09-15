@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Hóspedes</h3>
+
+<form method="post" action="{{ url_for('create_guest') }}" class="row g-2 mb-3">
+  <div class="col-md-3"><input class="form-control" name="name" placeholder="Nome" required></div>
+  <div class="col-md-2"><input class="form-control" name="phone" placeholder="Telefone"></div>
+  <div class="col-md-3"><input class="form-control" name="email" placeholder="E-mail"></div>
+  <div class="col-md-2"><input class="form-control" name="document" placeholder="Documento"></div>
+  <div class="col-md-2"><input class="form-control" name="city" placeholder="Cidade/País"></div>
+  <div class="col-md-12 mt-2"><button class="btn btn-primary">Adicionar Hóspede</button></div>
+</form>
+
+<table class="table table-striped">
+  <thead><tr><th>Nome</th><th>Telefone</th><th>E-mail</th><th>Documento</th><th>Cidade</th></tr></thead>
+  <tbody>
+    {% for g in guests %}
+      <tr><td>{{ g.name }}</td><td>{{ g.phone }}</td><td>{{ g.email }}</td><td>{{ g.document }}</td><td>{{ g.city }}</td></tr>
+    {% else %}
+      <tr><td colspan="5">Nenhum hóspede.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

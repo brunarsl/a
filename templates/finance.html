@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Financeiro</h3>
+<form method="post" action="{{ url_for('create_finance') }}" class="row g-2 mb-3">
+  <div class="col-md-2"><input class="form-control" type="date" name="date"></div>
+  <div class="col-md-4"><input class="form-control" name="description" placeholder="Descrição"></div>
+  <div class="col-md-2"><input class="form-control" name="income" placeholder="Entrada (R$)"></div>
+  <div class="col-md-2"><input class="form-control" name="expense" placeholder="Saída (R$)"></div>
+  <div class="col-md-2"><button class="btn btn-primary">Registrar</button></div>
+</form>
+
+<h5>Saldo atual: R$ {{ '%.2f'|format(balance) }}</h5>
+
+<table class="table">
+  <thead><tr><th>Data</th><th>Descrição</th><th>Entrada</th><th>Saída</th></tr></thead>
+  <tbody>
+    {% for e in entries %}
+      <tr><td>{{ e.date.strftime('%d/%m/%Y') }}</td><td>{{ e.description }}</td><td>R$ {{ '%.2f'|format(e.income) }}</td><td>R$ {{ '%.2f'|format(e.expense) }}</td></tr>
+    {% else %}
+      <tr><td colspan="4">Nenhum lançamento.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

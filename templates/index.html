@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Dashboard - {{ today.strftime('%d/%m/%Y') }}</h3>
+<div class="row my-3">
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header">Check-ins de Hoje</div>
+      <ul class="list-group list-group-flush">
+        {% for r in checkins_today %}
+          <li class="list-group-item">
+            Reserva #{{ r.id }} - {{ r.guest.name }} - Quarto {{ r.room.number }} 
+            <form class="d-inline float-end" method="post" action="{{ url_for('do_checkin', res_id=r.id) }}">
+              <button class="btn btn-sm btn-success">Registrar Check-in</button>
+            </form>
+          </li>
+        {% else %}
+          <li class="list-group-item">Nenhum check-in hoje.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header">Check-outs de Hoje</div>
+      <ul class="list-group list-group-flush">
+        {% for r in checkouts_today %}
+          <li class="list-group-item">
+            Reserva #{{ r.id }} - {{ r.guest.name }} - Quarto {{ r.room.number }}
+            <form class="d-inline float-end" method="post" action="{{ url_for('do_checkout', res_id=r.id) }}">
+              <button class="btn btn-sm btn-warning">Registrar Check-out</button>
+            </form>
+          </li>
+        {% else %}
+          <li class="list-group-item">Nenhum check-out hoje.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header">Resumo Financeiro</div>
+      <div class="card-body">
+        <h5>Saldo: R$ {{ '%.2f'|format(balance) }}</h5>
+        <a class="btn btn-sm btn-outline-success" href="{{ url_for('export_reservas_xlsx') }}">Exportar Reservas</a>
+        <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('export_finance_xlsx') }}">Exportar Financeiro</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">Calendário de Reservas</div>
+  <div class="card-body">
+    <div id="calendar"></div>
+  </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var calendarEl = document.getElementById('calendar');
+  var calendar = new FullCalendar.Calendar(calendarEl, {
+    initialView: 'dayGridMonth',
+    selectable: true,
+    editable: true,
+    events: '/api/reservations',
+    height: 600,
+    select: function(info) {
+      // popup prompt simples para criar reserva
+      var guest = prompt('Nome do hóspede:');
+      if(!guest) return;
+      var room = prompt('Número do quarto (1-11):');
+      if(!room) return;
+      fetch('/api/reservations/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ guest_name: guest, room_id: room, start: info.startStr, end: info.endStr })
+      }).then(r=>r.json()).then(resp=>{
+        if(resp.ok) {
+          calendar.refetchEvents();
+          alert('Reserva criada.');
+        } else {
+          alert(resp.error || 'Erro ao criar reserva');
+        }
+      })
+    },
+    eventDrop: function(info) {
+      // mudar datas ao arrastar
+      var id = info.event.id;
+      fetch('/api/reservations/' + id + '/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ start: info.event.startStr, end: info.event.endStr })
+      }).then(r=>r.json()).then(resp=>{
+        if(resp.ok) {
+          calendar.refetchEvents();
+        } else {
+          alert(resp.error || 'Conflito/erro ao mover reserva');
+          info.revert();
+        }
+      });
+    },
+    eventResize: function(info) {
+      var id = info.event.id;
+      fetch('/api/reservations/' + id + '/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ start: info.event.startStr, end: info.event.endStr })
+      }).then(r=>r.json()).then(resp=>{
+        if(resp.ok) {
+          calendar.refetchEvents();
+        } else {
+          alert(resp.error || 'Conflito/erro ao redimensionar reserva');
+          info.revert();
+        }
+      });
+    }
+  });
+  calendar.render();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Quartos</h3>
+<table class="table">
+  <thead><tr><th>Quarto</th><th>Tipo</th><th>Limpeza</th><th>Reservas</th><th>Ações</th></tr></thead>
+  <tbody>
+    {% for r in rooms %}
+      <tr>
+        <td>{{ r.number }}</td>
+        <td>{{ r.room_type }}</td>
+        <td>{{ 'Limpo' if r.is_clean else 'Sujo' }}</td>
+        <td>
+          {% for res in r.reservations %}
+            <div>R#{{ res.id }} - {{ res.guest.name }} ({{ res.check_in.strftime('%d/%m') }} → {{ res.check_out.strftime('%d/%m') }})</div>
+          {% else %}
+            <div>-</div>
+          {% endfor %}
+        </td>
+        <td>
+          <form method="post" action="{{ url_for('toggle_clean', room_id=r.id) }}">
+            <button class="btn btn-sm btn-outline-primary">Marcar {{ 'Sujo' if r.is_clean else 'Limpo' }}</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

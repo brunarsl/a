@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Reservas</h3>
+
+<form method="post" action="{{ url_for('create_reservation') }}" class="row g-3 mb-3">
+  <div class="col-md-3">
+    <input class="form-control" name="guest_name" placeholder="Nome do hóspede" required>
+  </div>
+  <div class="col-md-2">
+    <select class="form-select" name="room_id">
+      {% for room in rooms %}
+        <option value="{{ room.id }}">Quarto {{ room.number }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <input class="form-control" type="date" name="check_in" required>
+  </div>
+  <div class="col-md-2">
+    <input class="form-control" type="date" name="check_out" required>
+  </div>
+  <div class="col-md-1">
+    <input class="form-control" name="price" placeholder="Preço">
+  </div>
+  <div class="col-md-2">
+    <button class="btn btn-primary">Criar Reserva</button>
+  </div>
+</form>
+
+<table class="table table-sm">
+  <thead>
+    <tr>
+      <th>#</th><th>Hóspede</th><th>Quarto</th><th>Check-in</th><th>Check-out</th><th>Status</th><th>Ações</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in reservations %}
+      <tr>
+        <td>{{ r.id }}</td>
+        <td>{{ r.guest.name }}</td>
+        <td>{{ r.room.number }}</td>
+        <td>{{ r.check_in.strftime('%d/%m/%Y') }}</td>
+        <td>{{ r.check_out.strftime('%d/%m/%Y') }}</td>
+        <td>{{ r.status }}</td>
+        <td>
+          <form method="post" action="{{ url_for('do_checkin', res_id=r.id) }}" style="display:inline">
+            <button class="btn btn-sm btn-success">Check-in</button>
+          </form>
+          <form method="post" action="{{ url_for('do_checkout', res_id=r.id) }}" style="display:inline">
+            <button class="btn btn-sm btn-warning">Check-out</button>
+          </form>
+          <form method="post" action="{{ url_for('delete_reservation', res_id=r.id) }}" style="display:inline" onsubmit="return confirm('Remover reserva?')">
+            <button class="btn btn-sm btn-danger">Remover</button>
+          </form>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="7">Nenhuma reserva.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

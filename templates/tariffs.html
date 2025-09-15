@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Tarifários</h3>
+<form method="post" action="{{ url_for('create_tariff') }}" class="row g-2 mb-3">
+  <div class="col-md-4"><input class="form-control" name="room_type" placeholder="Tipo de Quarto" required></div>
+  <div class="col-md-3"><input class="form-control" name="price" placeholder="Valor diária (R$)" required></div>
+  <div class="col-md-4"><input class="form-control" name="notes" placeholder="Observações"></div>
+  <div class="col-md-1"><button class="btn btn-primary">Adicionar</button></div>
+</form>
+
+<table class="table">
+  <thead><tr><th>Tipo</th><th>Valor</th><th>Observações</th></tr></thead>
+  <tbody>
+    {% for t in tariffs %}
+      <tr><td>{{ t.room_type }}</td><td>R$ {{ '%.2f'|format(t.price) }}</td><td>{{ t.notes }}</td></tr>
+    {% else %}
+      <tr><td colspan="3">Nenhuma tarifa cadastrada.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
